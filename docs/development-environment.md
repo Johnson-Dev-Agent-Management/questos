@@ -79,7 +79,7 @@ It does not remove your system tools.
 The export helper copies the project to a fresh temporary directory, imports
 resources, smoke-runs the scene, and exports without any existing `.godot` cache.
 It inspects the resulting package before placing it in
-`build/questos-p1-unsigned.apk`, with `build/build-manifest.json` containing the
+`build/questos-p2-unsigned.apk`, with `build/build-manifest.json` containing the
 digest, source revision/dirty state sampled before the build, copied project
 snapshot digest, toolchain-lock digest, host, and CI identifiers
 when applicable. CI exports the tested checkout, which is normally GitHub's PR
@@ -87,7 +87,7 @@ merge revision on pull-request runs. A changed HEAD/dirty state during export
 fails before publication. Local dirty builds are identified as such; their
 snapshot digest identifies the copied project without claiming it matches HEAD.
 
-This is an **unsigned XR headset candidate**, not a physical P1 pass. The fresh
+This is an **unsigned XR headset candidate**, pending P2 headset calibration. The fresh
 Godot Gradle template uses Gradle 8.11.1, AGP 8.6.1, Kotlin 2.1.21, Khronos loader
 1.1.54, and the existing API 36/build-tools 36.0.0 setup. Runtime declarations are
 minSdk 29 / targetSdk 32 for the Quest 2 sideload candidate; compiling against
@@ -96,7 +96,7 @@ runtime compatibility remain unknown until the owner tests it. No store release
 or compatibility with every Horizon version is claimed.
 
 The export adds Quest 2 metadata, immersive launch categories, runtime broker
-queries, and only the two OpenXR permissions. Inspection verifies these on the
+queries, the two OpenXR permissions and optional hand input with Meta’s hand-tracking permission. Inspection verifies these on the
 actual APK, along with the exact arm64 loader bytes, ELF architecture, release
 identity, absence of signing, and the OpenXR command line. Gradle dependencies
 use committed version locks and strict SHA-256 verification (including the
@@ -114,7 +114,7 @@ generate Gradle locks/checksums in a disposable build, inspect new coordinates
 and official source artifacts, include both host classifiers, update lockfile
 hashes, and run both clean platform jobs.
 
-See the [Windows signing/install/test handoff](p1-headset-handoff.md). Nothing in
+See the [P2 Windows handoff and calibration guide](p2-playground.md). Nothing in
 these development helpers installs an APK or connects to a device.
 
 ## Codex Cloud configuration

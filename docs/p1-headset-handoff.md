@@ -1,6 +1,7 @@
 # P1 Windows handoff — owner only
 
-P1 is **pending physical evidence**. The unsigned candidate is
+The owner reported passing P1 on Quest 2. For the current build, use the
+[P2 handoff](p2-playground.md). These commands identify the original P1 build. The unsigned candidate is
 `questos-p1-unsigned.apk`, package `org.johnsondev.questos.dev`, version code 2,
 version `0.1.0-p1`, arm64, minSdk 29 / targetSdk 32. It is a disposable development
 identity, not a retained release. The known device firmware/API remains unknown.

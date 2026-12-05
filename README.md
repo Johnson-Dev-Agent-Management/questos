@@ -4,10 +4,10 @@ A small Godot/OpenXR learning project for a personally owned Meta Quest 2.
 The first deliverable is a performance playground running as an ordinary app
 on stock Horizon OS.
 
-**Status:** off-device Quest 2 P1 candidate: a stationary scene, Touch-controller
-ray selection to toggle a cube's color, and a selectable Exit control. Clean
-Gradle/OpenXR exports are inspected on Linux and native Windows. Owner signing
-and physical headset launch/input/exit tests are still required; P1 is not passed.
+**Status:** the owner passed the P1 standalone launch, controller and exit check
+on Quest 2. P2 adds a bounded one-cube/17-cube comparison and an optional hand
+input trial. P2 has not been accepted on hardware.
+See the [P2 controls, Windows handoff and calibration procedure](docs/p2-playground.md).
 
 ## Start here
 
@@ -15,7 +15,7 @@ and physical headset launch/input/exit tests are still required; P1 is not passe
 - [Repository administration and remaining setup](docs/repository-setup.md)
 - [Development environment requirements](docs/development-environment.md)
 - [Contributing](CONTRIBUTING.md) and [agent instructions](AGENTS.md)
-- [First app milestone](app/README.md)
+- [App controls](app/README.md)
 
 ## Open the project on Windows
 
@@ -48,8 +48,8 @@ both platform builds; it runs on every PR without path filters. Artifacts expire
 after three days. No signing or deployment credentials are used.
 
 Passing CI establishes the tested development/export path and inspected XR
-packaging. Physical headset behavior, comfort, and performance remain unverified.
-See the [Windows P1 handoff](docs/p1-headset-handoff.md).
+packaging. P2 headset behavior, comfort, and performance remain unverified.
+See the [P2 handoff](docs/p2-playground.md).
 
 ## Project boundaries
 

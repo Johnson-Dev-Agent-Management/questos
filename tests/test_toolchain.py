@@ -126,7 +126,7 @@ class ToolchainTests(unittest.TestCase):
                     patch.object(inspector, "inspect_apk", return_value={"apk_sha256": "c" * 64}):
                 with contextlib.redirect_stdout(io.StringIO()):
                     dev.export_android(config, {})
-            self.assertTrue((root / "build/questos-p1-unsigned.apk").is_file())
+            self.assertTrue((root / "build/questos-p2-unsigned.apk").is_file())
             for name, content in files.items():
                 self.assertEqual((root / "app" / name).read_text(), content)
 
@@ -153,11 +153,12 @@ class ToolchainTests(unittest.TestCase):
             self.assertNotEqual(record["toolchain_lock_sha256"], bootstrap.sha256(lock_path))
 
     def test_package_permissions_abi_loader_mode_and_signatures_are_checked(self):
-        base = "package: name='org.johnsondev.questos.dev' versionCode='2' versionName='0.1.0-p1'\nminSdkVersion:'29'\ntargetSdkVersion:'32'\nnative-code: 'arm64-v8a'\n"
+        base = "package: name='org.johnsondev.questos.dev' versionCode='3' versionName='0.2.0-p2'\nminSdkVersion:'29'\ntargetSdkVersion:'32'\nnative-code: 'arm64-v8a'\n"
         base += "".join(f"uses-permission: name='{p}'\n" for p in inspector.PERMISSIONS)
-        manifest = (ROOT / "tests/fixtures/p1-manifest.txt").read_text()
+        manifest = (ROOT / "tests/fixtures/p2-manifest.txt").read_text()
         elf = b"\x7fELF\x02\x01" + b"\0" * 12 + struct.pack('<H', 183)
         cases = [({}, True), ({"badging": "uses-permission: name='android.permission.CAMERA'\n"}, False),
+                 ({"manifest": manifest.replace('oculus.software.handtracking', 'wrong.feature')}, False),
                  ({"extra": "lib/x86/libbad.so"}, False), ({"extra": "META-INF/SIGNER.RSA"}, False),
                  ({"command": b"--xr_mode_regular"}, False), ({"loader": b"wrong loader"}, False),
                  ({"engine": b"not ELF"}, False), ({"manifest": manifest.replace('com.oculus.intent.category.VR', 'wrong')}, False),
@@ -182,7 +183,7 @@ class ToolchainTests(unittest.TestCase):
                             inspector.inspect_apk(apk, config, {})
 
     def test_xr_metadata_values_must_belong_to_application_scope(self):
-        manifest = (ROOT / "tests/fixtures/p1-manifest.txt").read_text()
+        manifest = (ROOT / "tests/fixtures/p2-manifest.txt").read_text()
         # Keep all tokens, but put the supportedDevices value on a different entry.
         wrong = manifest.replace('="quest2" (Raw: "quest2")', '="wrong" (Raw: "wrong")')
         wrong += '\n      E: meta-data\n        A: android:name="com.oculus.supportedDevices"\n        A: android:value="quest2"\n'

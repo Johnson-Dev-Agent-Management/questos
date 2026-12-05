@@ -11,6 +11,13 @@ func _supports_platform(platform: EditorExportPlatform) -> bool:
 	return platform is EditorExportPlatformAndroid
 
 
+func _get_android_manifest_element_contents(_platform: EditorExportPlatform, _debug: bool) -> String:
+	return """
+        <uses-feature android:name="oculus.software.handtracking" android:required="false" />
+        <uses-permission android:name="com.oculus.permission.HAND_TRACKING" />
+"""
+
+
 func _get_android_manifest_application_element_contents(_platform: EditorExportPlatform, _debug: bool) -> String:
 	return """
         <meta-data android:name="com.oculus.supportedDevices" android:value="quest2" />
