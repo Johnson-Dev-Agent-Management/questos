@@ -1,23 +1,24 @@
 extends Node3D
 ## Stationary Quest playground. Switching a preset always cancels its active window.
 const SampleWindow = preload("res://scenes/sample_window.gd")
+const Gallery = preload("res://scenes/gallery.gd")
 const RAY_LENGTH := 5.0
 const BASE_COLOR := Color(0.22, 0.8, 0.67)
 const SELECTED_COLOR := Color(1.0, 0.55, 0.15)
-const LIMIT_US := 65_000_000
+const LIMIT_US := SampleWindow.SETTLE_US + SampleWindow.SAMPLE_US + 2_000_000
 
 var selected := false
 var xr: OpenXRInterface
 var window: SampleWindow
-var group: MultiMesh
 var deadline_us := 0
 var next_panel_us := 0
 var meters := true
 var last_tick_us := -1
-var last_result := "Choose a 60 s sample"
+var last_result := "Choose a 15 s sample"
 var armed := {}
 var completed: SampleWindow
 var completed_preset: String
+@onready var gallery: Gallery = $Gallery
 @onready var cube_material: StandardMaterial3D = $Cube.mesh.material
 
 
@@ -85,29 +86,13 @@ func _on_button_pressed(action: String, controller: XRController3D) -> void:
 		select_target(target_at(controller.global_position, -controller.global_basis.z))
 
 
-func start_sample(with_group: bool, now_us: int) -> void:
+func start_sample(high_detail: bool, now_us: int) -> void:
 	if window != null:
 		return
 	completed = null
 	$Save.visible = false
 	$Save/Body.collision_layer = 0
-	if with_group:
-		# Allocate the group's mesh and instance buffers only during preset B.
-		var box := BoxMesh.new()
-		box.size = Vector3.ONE * 0.16
-		box.material = cube_material
-		box.subdivide_width = 4
-		box.subdivide_height = 4
-		box.subdivide_depth = 4
-		group = MultiMesh.new()
-		group.transform_format = MultiMesh.TRANSFORM_3D
-		group.mesh = box
-		group.instance_count = 16
-		for i in range(group.instance_count):
-			var x := ((i % 8) - 3.5) * 0.24
-			var y := 1.25 + (-0.20 if i < 8 else 0.20)
-			group.set_instance_transform(i, Transform3D(Basis.IDENTITY, Vector3(x, y, -2.8)))
-		$Group.multimesh = group
+	gallery.set_detail(high_detail)
 	window = SampleWindow.new(now_us)
 	deadline_us = now_us + LIMIT_US
 	next_panel_us = 0
@@ -116,10 +101,9 @@ func start_sample(with_group: bool, now_us: int) -> void:
 
 
 func finish_sample(result: String) -> void:
-	last_result = ("%s\n" % ("B · 17 cubes" if group else "A · 1 cube")) + result
+	last_result = ("%s\n" % ("B · Fine mesh" if gallery.detailed else "A · Coarse mesh")) + result
 	window = null
-	$Group.multimesh = null
-	group = null
+	gallery.set_detail(false)
 	next_panel_us = 0
 	$SampleA.text = "[ Sample A ]"
 	$SampleB.text = "[ Sample B ]"
@@ -148,8 +132,7 @@ func _process(_delta: float) -> void:
 		return
 	if now >= next_panel_us:
 		next_panel_us = now + 500_000
-		var count := 17 if group else 1
-		var status := "%d %s" % [count, "cubes" if count > 1 else "cube"]
+		var status := "Gallery · fine mesh" if gallery.detailed else "Gallery · coarse mesh"
 		if last_tick_us >= 0:
 			status += "  ·  App callback %.2f ms" % ((now - last_tick_us) / 1000.0)
 		var detail := last_result
@@ -176,7 +159,7 @@ func update_sample(now: int) -> void:
 	if window.add_callback(now):
 		if not window.overflow and not window.gaps.is_empty():
 			completed = window
-			completed_preset = "B" if group else "A"
+			completed_preset = "B" if gallery.detailed else "A"
 			$Save.visible = true
 			$Save/Body.collision_layer = 1
 			$Save.text = "[ Save sample ]"
@@ -200,8 +183,11 @@ func save_completed() -> void:
 		$Save.text = "Folder unavailable"
 		return
 	var record := {
-		"schema": 1, "version": ProjectSettings.get_setting("application/config/version"),
-		"preset": completed_preset, "cubes": 17 if completed_preset == "B" else 1,
+		"schema": 2, "version": ProjectSettings.get_setting("application/config/version"),
+		"preset": completed_preset, "workload": "gallery_mesh_detail", "vessels": gallery.COUNT,
+		"radial_segments": gallery.HIGH.x if completed_preset == "B" else gallery.LOW.x,
+		"rings": gallery.HIGH.y if completed_preset == "B" else gallery.LOW.y,
+		"target_duration_us": SampleWindow.SAMPLE_US,
 		"renderer": RenderingServer.get_current_rendering_method(),
 		"settle_us": SampleWindow.SETTLE_US, "duration_us": completed.previous_us - completed.first_us,
 		"first_callback_offset_us": completed.first_us - completed.start_us,

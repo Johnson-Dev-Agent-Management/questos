@@ -54,6 +54,8 @@ If safe, available telemetry establishes only workload changes, retain the usefu
 
 For the first P2 input check, try mapping the runtime's hand aim and pinch to the same selection action as the controller trigger in the pinned Godot/OpenXR build. On the Quest 2, leave both controllers down, launch from the headset library with hands, point and pinch to change the cube's color, then select Exit and return to the menu. As preset controls are added, use the same gesture to switch workloads and return to baseline. Check that losing hand tracking cancels a pending selection and that Touch controls still work when picked up.
 
+The gallery calibration includes visible palms and fingers and compares two levels of mesh detail with the same eight colored objects. Keep controller fallback and normal exit available.
+
 If this takes a substantial integration, record the blocker and continue P2 with controllers. Hand tracking is a convenience goal. For workload comparisons, use the same input mode for baseline and preset so switching tracking modes does not confound the result.
 
 The prototype does not promise to speed up stock startup, system menus, or unrelated games. Those symptoms belong to the observational baseline and research track.
@@ -138,7 +140,7 @@ Start with one baseline A and one controlled workload B. Use the same signed APK
 
 1. Fix scene content/seed, render resolution, antialiasing, foveation, and other relevant settings. Disable app-controlled adaptive rendering for fixed-workload comparisons where supported, or record it and describe the result as an adaptive-system comparison. Keep normal head tracking enabled and use repeatable viewing instructions.
 2. Record broadly comparable ambient conditions, prior use, battery range, charging and networking. Prefer a consistent unplugged condition. Record available thermal/throttling signals rather than forcing clocks or overriding thermal behavior.
-3. Begin with approximately two minutes of fixed warm-up and three 60-second sample windows per condition. Alternate order, for example A–B, B–A, A–B, with the same settling interval after switches. These are initial project defaults, not a claim of thermal equilibrium or a platform requirement. Revise them if repeatability is poor.
+3. Begin with approximately two minutes of fixed warm-up and three 15-second sample windows per condition. Alternate order, for example A–B, B–A, A–B, with three seconds of settling after each switch. These are initial project defaults, not a claim of thermal equilibrium or a platform requirement. Revise them if repeatability is poor.
 4. Separate startup/loading and lifecycle interruptions from steady workload samples. Mark excluded periods and the reason; do not silently discard slow frames. If baseline performance drifts, report the drift and cool/repeat or narrow the conclusion.
 5. Compare variation across repeated windows with the A/B difference using the recorded comparison rule. A change smaller than the observed variation is inconclusive. Keep each window's result; thousands of frames in one window do not substitute for repeated observations under comparable conditions.
 

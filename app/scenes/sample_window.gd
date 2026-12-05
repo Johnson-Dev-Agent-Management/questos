@@ -1,7 +1,7 @@
 extends RefCounted
 ## One opt-in calibration window. Times are monotonic microseconds, at _process entry.
 const SETTLE_US := 3_000_000
-const SAMPLE_US := 60_000_000
+const SAMPLE_US := 15_000_000
 const MAX_GAPS := 16_384
 const BUFFER_PERIOD_US := 500_000
 

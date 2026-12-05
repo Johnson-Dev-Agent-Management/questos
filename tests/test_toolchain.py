@@ -153,7 +153,7 @@ class ToolchainTests(unittest.TestCase):
             self.assertNotEqual(record["toolchain_lock_sha256"], bootstrap.sha256(lock_path))
 
     def test_package_permissions_abi_loader_mode_and_signatures_are_checked(self):
-        base = "package: name='org.johnsondev.questos.dev' versionCode='3' versionName='0.2.0-p2'\nminSdkVersion:'29'\ntargetSdkVersion:'32'\nnative-code: 'arm64-v8a'\n"
+        base = "package: name='org.johnsondev.questos.dev' versionCode='4' versionName='0.2.1-p2'\nminSdkVersion:'29'\ntargetSdkVersion:'32'\nnative-code: 'arm64-v8a'\n"
         base += "".join(f"uses-permission: name='{p}'\n" for p in inspector.PERMISSIONS)
         manifest = (ROOT / "tests/fixtures/p2-manifest.txt").read_text()
         elf = b"\x7fELF\x02\x01" + b"\0" * 12 + struct.pack('<H', 183)

@@ -5,8 +5,10 @@ The first deliverable is a performance playground running as an ordinary app
 on stock Horizon OS.
 
 **Status:** the owner passed the P1 standalone launch, controller and exit check
-on Quest 2. P2 adds a bounded one-cube/17-cube comparison and an optional hand
-input trial. P2 has not been accepted on hardware.
+on Quest 2 and confirmed hand pointing and pinching in the first P2 build.
+The current P2 candidate draws the tracked hands and compares coarse and fine
+geometry in a stationary colored gallery using 15-second recordings. Its
+hardware calibration and P2 acceptance are pending.
 See the [P2 controls, Windows handoff and calibration procedure](docs/p2-playground.md).
 
 ## Start here
@@ -48,7 +50,7 @@ both platform builds; it runs on every PR without path filters. Artifacts expire
 after three days. No signing or deployment credentials are used.
 
 Passing CI establishes the tested development/export path and inspected XR
-packaging. P2 headset behavior, comfort, and performance remain unverified.
+packaging. The gallery and its performance response still need testing on Quest 2.
 See the [P2 handoff](docs/p2-playground.md).
 
 ## Project boundaries
