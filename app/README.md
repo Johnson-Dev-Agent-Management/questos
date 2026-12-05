@@ -1,15 +1,17 @@
-# QuestOS P2 playground
+# Alpine clearing
 
-Point and pinch with either hand, or aim a Touch controller and squeeze the
-trigger. The beams point at targets, and tracked palms and fingers show hand
-pose. Select the center cube to change its color.
+Point and pinch, or aim a Touch controller and squeeze the trigger. The trail
+sign sits below the mountain view. **Preview Low** and **Preview High** change
+the nearby pines and boulders and hold that view until your next selection.
 
-Eight colored sculptures surround the cube. Sample A uses coarse geometry,
-and Sample B switches the same sculptures to fine geometry. Each trial settles
-for 3 seconds, records for 15 and returns to coarse detail. Select Stop or
-Baseline to cancel, Exit or Touch B/Y to quit, or Meta to open the system menu.
+**Run comparison** starts at Low from either preview. Each level settles for
+3 seconds and records 15 seconds. Watch the countdown, or select **Stop** to
+return to Low. After High finishes, read Low, High and the difference on the
+sign. Select **Save comparison** to keep both windows. **Meters off** rehearses
+the same sequence without collecting readings. Exit with the sign, Touch B/Y
+or the system menu.
 
-On desktop, `python3 scripts/dev.py run` opens the baseline with XR disabled.
-Press A/B to sample either preset, press either again to stop, and Escape to quit.
-The [P2 guide](../docs/p2-playground.md) explains timing, readings, optional
-sample export, controller fallback, and the owner’s physical tests.
+On desktop, run `python3 scripts/dev.py run`. A/B preview Low/High, Space
+runs or stops, M toggles meters, S saves and Escape exits. See the
+[P2 calibration guide](../docs/p2-playground.md) and
+[art credits](../docs/clearing-assets.md).

@@ -18,24 +18,20 @@ func check_scene() -> void:
 	root.add_child(scene)
 	await physics_frame
 	await physics_frame
-	var cube = scene.get_node("Cube/Body")
-	var target = scene.target_at(Vector3(0, 1.25, 0), Vector3.FORWARD)
-	require(target == cube, "Ray must hit the actual cube collider")
-	scene.select_target(target)
-	require(scene.selected and scene.cube_material.albedo_color == scene.SELECTED_COLOR, "Selection changes color")
-	scene.select_target(target)
-	require(not scene.selected and scene.cube_material.albedo_color == scene.BASE_COLOR, "Second selection restores baseline")
-	require(scene.target_at(Vector3(0, 1.25, 4), Vector3.FORWARD) == null, "Ray is bounded to five metres")
-	require(scene.target_at(Vector3.ZERO, Vector3.UP) == null, "Miss must not select")
-	require(scene.target_at(Vector3(0, 0.8, 0), Vector3.FORWARD) == scene.get_node("Exit/Body"), "Exit has a selectable collider")
+	var panel = scene.get_node("Panel")
+	var high_button = panel.get_node("PreviewHigh/Body")
+	for name in ["PreviewLow", "PreviewHigh", "Run", "Exit", "Meters"]:
+		var body: StaticBody3D = panel.get_node(name + "/Body")
+		var origin := Vector3(0, 1.6, 0)
+		require(scene.target_at(origin, body.global_position - origin) == body, "Reachable control " + name)
+	require(scene.target_at(Vector3(0, 1.25, 4), Vector3.FORWARD) == null, "Ray bounded to five metres")
+	require(scene.target_at(Vector3.ZERO, Vector3.UP) == null, "Empty ray misses")
 	var controller = scene.get_node("Origin/Right")
-	scene._on_button_pressed("select", controller)
-	require(not scene.selected, "Inactive/untracked input must be ignored")
-	# Visibility may lag tracking/focus by one physics frame. It is not authority.
 	controller.visible = true
-	controller.position = Vector3(0, 1.25, 0)
+	controller.global_position = Vector3(high_button.global_position.x, high_button.global_position.y, 0)
+	scene.armed[controller] = true
 	scene._on_button_pressed("select", controller)
-	require(not scene.selected, "Stale visibility must not permit input without a current focused/tracked session")
+	require(not scene.clearing.detailed, "Stale ray cannot select without tracking and focus")
 	var map: OpenXRActionMap = load("res://input/quest_touch.tres")
 	var profile = map.interaction_profiles[0]
 	require(profile.interaction_profile_path == "/interaction_profiles/oculus/touch_controller", "Touch profile required")
@@ -57,40 +53,57 @@ func check_scene() -> void:
 
 	check_hand(scene.get_node("Origin/LeftModel"))
 	check_hand(scene.get_node("Origin/RightModel"))
-	var preset_body = scene.get_node("SampleB/Body")
-	require(scene.target_at(Vector3(0.72, 0.8, 0), Vector3.FORWARD) == preset_body, "Preset is reachable")
-	var batch: MultiMesh = scene.get_node("Gallery/Vessels").multimesh
-	var low: SphereMesh = batch.mesh
-	require(batch.instance_count == 8 and Vector2i(low.radial_segments, low.rings) == Vector2i(16, 8), "Coarse gallery at launch")
-	scene.select_target(preset_body)
-	var high: SphereMesh = batch.mesh
-	var window = scene.window
-	require(scene.get_node("Gallery/Vessels").multimesh == batch and high != low and high.material == low.material, "Same gallery batch and material in B")
-	require(Vector2i(high.radial_segments, high.rings) == Vector2i(96, 64), "Fine mesh in B")
-	scene.start_sample(true, 0)
-	require(scene.window == window and batch.mesh == high, "Re-entry preserves workload and clock")
-	scene.update_sample(scene.deadline_us)
-	require(scene.window == null and batch.mesh == low and "incomplete" in scene.last_result, "Deadline restores baseline")
-
-	scene.select_target(preset_body)
-	scene.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
-	require(scene.window == null and batch.mesh == low and "Interrupted" in scene.last_result, "Pause cancels sample")
-	scene.select_target(preset_body)
-	scene.select_target(scene.get_node("SampleA/Body"))
-	require(scene.window == null and batch.mesh == low, "Baseline/stop during active B")
-	scene.select_target(scene.get_node("SampleA/Body"))
-	require(scene.window != null and batch.mesh == low, "A samples the baseline")
+	var clearing = scene.clearing
+	var rocks: MultiMesh = clearing.boulders
+	var trees: MultiMesh = clearing.near_pines
+	var coarse_rock := rocks.mesh
+	var coarse_pine := trees.mesh
+	var pose := rocks.get_instance_transform(1)
+	require(rocks.instance_count == 5 and trees.instance_count == 6, "Fixed foreground batches")
+	scene.select_target(high_button)
+	require(scene.window == null and clearing.detailed and scene.result.is_empty(), "Preview never starts sampling")
+	require(rocks.mesh != coarse_rock and trees.mesh != coarse_pine and rocks.get_instance_transform(1) == pose, "Only geometry switches")
+	require(rocks.mesh.get_faces().size() > coarse_rock.get_faces().size() and trees.mesh.get_faces().size() > coarse_pine.get_faces().size(), "High adds geometry to both families")
+	require(rocks.mesh.surface_get_material(0) == coarse_rock.surface_get_material(0), "Rock material shared between levels")
+	scene.select_target(panel.get_node("Run/Body"))
+	require(scene.window != null and not clearing.detailed, "One action from High preview begins at Low")
 	var first: int = scene.window.start_us
-	scene.update_sample(first)
-	scene.update_sample(first + 14_999_999)
-	require(scene.window != null, "The full 15 seconds are required")
-	scene.update_sample(first + 15_000_000)
-	require(scene.window == null and "15000.00 ms" in scene.last_result and scene.completed_preset == "A", "Long callback gap retained through completion")
-	scene.select_target(scene.get_node("Meters/Body"))
-	scene.start_sample(true, 0)
-	scene.update_sample(18_000_000)
-	require(scene.window == null and batch.mesh == low and "no samples" in scene.last_result, "Meters-off run releases B on time")
-
+	scene.update_pair(first)
+	scene.update_pair(first + 14_999_999)
+	require(not clearing.detailed and scene.result.is_empty(), "Low records a full window")
+	scene.update_pair(first + 15_000_000)
+	require(clearing.detailed and scene.window.start_us == first + 18_000_000 and scene.result.is_empty(), "Automatic High phase has its own settle")
+	scene.select_target(panel.get_node("PreviewLow/Body"))
+	require(clearing.detailed, "Preview cannot change a running pair")
+	first = scene.window.start_us
+	scene.update_pair(first)
+	scene.update_pair(first + 15_000_000)
+	require(scene.window == null and rocks.mesh == coarse_rock and trees.mesh == coarse_pine, "Complete pair restores baseline")
+	var windows: Array = scene.result.windows
+	require(scene.result.schema == 3 and windows.size() == 2 and windows[0].level == "Low" and windows[1].level == "High", "One ordered pair record")
+	require(windows[0].metrics.max_us == 14_999_999 and windows[1].duration_us == 15_000_000, "Long gap retained")
+	require(panel.get_node("Save/Body").collision_layer == 1 and "High − Low" in panel.get_node("Delta").text, "Complete pair offers results and save")
+	for phase in [0, 1]:
+		scene.start_pair(0)
+		if phase == 1:
+			scene.update_pair(3_000_000)
+			scene.update_pair(18_000_000)
+		scene.select_target(panel.get_node("Run/Body"))
+		require(scene.result.is_empty() and scene.low_window == null and scene.window == null and not clearing.detailed, "Stop discards both halves")
+		require(panel.get_node("Save/Body").collision_layer == 0, "Partial pair cannot save")
+	scene.start_pair(0)
+	scene.update_pair(3_000_000)
+	scene.update_pair(18_000_000)
+	scene.notification(Node.NOTIFICATION_APPLICATION_PAUSED)
+	require(scene.window == null and scene.result.is_empty() and not clearing.detailed, "Pause interrupts High")
+	scene.start_pair(0)
+	scene.update_pair(scene.deadline_us)
+	require(scene.window == null and scene.result.is_empty(), "Timeout cannot complete a partial pair")
+	scene.select_target(panel.get_node("Meters/Body"))
+	scene.start_pair(0)
+	scene.update_pair(18_000_000)
+	scene.update_pair(36_000_000)
+	require(scene.window == null and not clearing.detailed and scene.result.is_empty(), "Unmetered rehearsal restores Low")
 	var sample = scene.SampleWindow.new(0)
 	sample.add_callback(0)
 	require(sample.first_us == -1, "Settling excluded")
@@ -101,11 +114,11 @@ func check_scene() -> void:
 		sample.add_callback(t)
 	sample.observe_buffers(t, 100)
 	sample.observe_buffers(t + 500_000, 80)
-	var result: String = sample.summary()
-	require("p95 95.00" in result and "p99 99.00" in result and "max 100.00" in result and "80 over 20 ms" in result, "Nearest rank, strict threshold and maximum")
-	require("80–100 B  (n=2)" in result, "Renderer range uses valid measurements")
+	var metrics: Dictionary = sample.metrics()
+	require(metrics.p95_us == 95_000 and metrics.p99_us == 99_000 and metrics.max_us == 100_000 and metrics.over_20ms == 80, "Nearest rank and strict gap threshold")
+	require(metrics.buffer_peak_bytes == 100, "Peak buffer usage")
 	sample.observe_buffers(t + 1_000_000, 0)
-	require("unavailable" in sample.summary(), "Unavailable reading must not become measured zero")
+	require(sample.metrics().buffer_peak_bytes == null, "Unavailable buffer reading invalidates peak")
 	scene.queue_free()
 	await process_frame
 	print("P2 scene/calibration checks passed" if not failed else "P2 scene/calibration checks failed")

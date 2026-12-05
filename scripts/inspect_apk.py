@@ -84,7 +84,7 @@ def inspect_apk(apk, config, env):
 
     badging = dump('badging', str(apk))
     manifest = dump('xmltree', str(apk), '--file', 'AndroidManifest.xml')
-    if f"package: name='{PACKAGE}' versionCode='4' versionName='0.2.1-p2'" not in badging:
+    if f"package: name='{PACKAGE}' versionCode='5' versionName='0.2.2-p2'" not in badging:
         raise RuntimeError('Unexpected APK package or version identity.')
     if not re.search(r"(?:minSdkVersion|sdkVersion):'29'", badging) or "targetSdkVersion:'32'" not in badging:
         raise RuntimeError('Unexpected Android SDK compatibility.')
@@ -121,8 +121,8 @@ def inspect_apk(apk, config, env):
             stream.seek(max(0, archive.start_dir - 16))
             if stream.read(16) == b'APK Sig Block 42':
                 raise RuntimeError('Development APK unexpectedly contains an APK signing block.')
-    return {'apk_sha256': sha256(apk), 'package': PACKAGE, 'version_code': 4,
-            'version_name': '0.2.1-p2', 'minimum_sdk': 29, 'target_sdk': 32,
+    return {'apk_sha256': sha256(apk), 'package': PACKAGE, 'version_code': 5,
+            'version_name': '0.2.2-p2', 'minimum_sdk': 29, 'target_sdk': 32,
             'abis': abis, 'permissions': permissions, 'xr_headset_candidate': True,
             'xr_launch_categories': categories, 'openxr_loader_version': lock['openxr_loader'],
             'openxr_loader_sha256': loader_digest, 'hardware_validation': 'not run',
