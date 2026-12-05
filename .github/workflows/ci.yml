@@ -75,9 +75,9 @@ jobs:
       - name: Retain unsigned Quest candidate and manifest
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: quest2-p1-${{ matrix.os }}
+          name: quest2-p2-${{ matrix.os }}
           path: |
-            questos workspace/build/questos-p1-unsigned.apk
+            questos workspace/build/questos-p2-unsigned.apk
             questos workspace/build/build-manifest.json
           if-no-files-found: error
           retention-days: 3

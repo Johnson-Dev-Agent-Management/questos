@@ -48,5 +48,5 @@ package-inspection failure boundaries.
 without authentication or network access. CI additionally runs actionlint and
 clean Quest candidate exports on Windows and Linux. `python3 scripts/dev.py check`
 imports, smoke-runs, and checks scene physics. `python3 scripts/dev.py export-android`
-builds and inspects an unsigned OpenXR P1 candidate. CI does not pass P1; the owner
-must sign and physically test the exact signed APK.
+builds and inspects an unsigned OpenXR P2 calibration candidate. The owner signs,
+physically tests, and evaluates the exact signed APK against the milestone criteria.

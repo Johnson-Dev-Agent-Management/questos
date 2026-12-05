@@ -126,7 +126,7 @@ def export_android(config, env):
         project = Path(temporary) / "app"
         shutil.copytree(source, project, ignore=ignore_generated)
         snapshot_digest = project_digest(project)
-        apk = Path(temporary) / "questos-p1-unsigned.apk"
+        apk = Path(temporary) / "questos-p2-unsigned.apk"
         import_and_smoke(config, env, project)
         prepare_gradle(project, config)
         run([config["godot"], "--headless", "--xr-mode", "off", "--path", str(project),
@@ -138,7 +138,7 @@ def export_android(config, env):
         shutil.copy2(apk, destination)
     report.update({**identity, "project_snapshot_sha256": snapshot_digest, "toolchain_lock_sha256": config["lock_sha256"],
                    "host": config["host"], "artifact": destination.name,
-                   "build_kind": "unsigned Quest 2 P1 candidate; physical validation pending",
+                   "build_kind": "unsigned Quest 2 P2 calibration candidate; physical validation pending",
                    "github_run_id": os.environ.get("GITHUB_RUN_ID"),
                    "github_run_attempt": os.environ.get("GITHUB_RUN_ATTEMPT"),
                    "github_workflow_ref": os.environ.get("GITHUB_WORKFLOW_REF")})
