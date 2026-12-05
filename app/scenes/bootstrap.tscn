@@ -1,31 +1,9 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/bootstrap.gd" id="1_script"]
-
 [ext_resource type="Script" path="res://scenes/tracked_hand.gd" id="2_hand"]
-[ext_resource type="Script" path="res://scenes/gallery.gd" id="3_gallery"]
-
-[sub_resource type="StandardMaterial3D" id="Material_floor"]
-albedo_color = Color(0.14, 0.22, 0.23, 1)
-roughness = 1.0
-
-[sub_resource type="PlaneMesh" id="Mesh_floor"]
-material = SubResource("Material_floor")
-size = Vector2(8, 8)
-
-[sub_resource type="StandardMaterial3D" id="Material_cube"]
-albedo_color = Color(0.22, 0.8, 0.67, 1)
-roughness = 0.6
-
-[sub_resource type="BoxMesh" id="Mesh_cube"]
-material = SubResource("Material_cube")
-size = Vector3(0.5, 0.5, 0.5)
-
-[sub_resource type="BoxShape3D" id="Shape_cube"]
-size = Vector3(0.5, 0.5, 0.5)
-
-[sub_resource type="BoxShape3D" id="Shape_exit"]
-size = Vector3(0.8, 0.35, 0.12)
+[ext_resource type="Script" path="res://scenes/clearing.gd" id="3_clearing"]
+[ext_resource type="Script" path="res://scenes/landscape.gd" id="4_landscape"]
 
 [sub_resource type="StandardMaterial3D" id="Material_ray"]
 shading_mode = 0
@@ -35,12 +13,51 @@ albedo_color = Color(0.7, 0.85, 1, 1)
 material = SubResource("Material_ray")
 size = Vector3(0.008, 0.008, 5)
 
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial"]
+sky_top_color = Color(0.21, 0.51, 0.83, 1)
+sky_horizon_color = Color(0.76, 0.88, 0.92, 1)
+sky_curve = 0.20
+ground_horizon_color = Color(0.76, 0.88, 0.92, 1)
+ground_bottom_color = Color(0.48, 0.62, 0.46, 1)
+sun_angle_max = 4.0
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMaterial")
+
 [sub_resource type="Environment" id="Environment_main"]
-background_mode = 1
-background_color = Color(0.075, 0.14, 0.17, 1)
-ambient_light_source = 3
-ambient_light_color = Color(0.6, 0.7, 0.85, 1)
-ambient_light_energy = 0.6
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 2
+ambient_light_color = Color(0.94, 0.96, 1, 1)
+ambient_light_energy = 0.70
+reflected_light_source = 1
+
+[sub_resource type="StandardMaterial3D" id="Sign"]
+shading_mode = 0
+albedo_color = Color(0.075, 0.16, 0.16, 1)
+
+[sub_resource type="StandardMaterial3D" id="Button"]
+shading_mode = 0
+albedo_color = Color(0.17, 0.29, 0.27, 1)
+
+[sub_resource type="StandardMaterial3D" id="RunColor"]
+shading_mode = 0
+albedo_color = Color(0.40, 0.30, 0.16, 1)
+
+[sub_resource type="BoxMesh" id="Board"]
+size = Vector3(1.96, 0.86, 0.052)
+material = SubResource("Sign")
+
+[sub_resource type="BoxMesh" id="Post"]
+size = Vector3(0.055, 0.8, 0.045)
+material = SubResource("Button")
+
+[sub_resource type="BoxMesh" id="Chip"]
+size = Vector3(0.59, 0.117, 0.016)
+material = SubResource("Button")
+
+[sub_resource type="BoxShape3D" id="Hit"]
+size = Vector3(0.59, 0.117, 0.035)
 
 [node name="QuestOS" type="Node3D"]
 script = ExtResource("1_script")
@@ -48,57 +65,22 @@ script = ExtResource("1_script")
 [node name="Environment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_main")
 
-[node name="Light" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-45, -25, 0)
-light_energy = 1.1
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -33, 0)
+light_color = Color(1, 0.95, 0.84, 1)
+light_energy = 0.90
 
-[node name="Floor" type="MeshInstance3D" parent="."]
-mesh = SubResource("Mesh_floor")
+[node name="Clearing" type="Node3D" parent="."]
+script = ExtResource("3_clearing")
 
-[node name="Cube" type="MeshInstance3D" parent="."]
-position = Vector3(0, 1.25, -2)
-rotation_degrees = Vector3(0, 25, 0)
-mesh = SubResource("Mesh_cube")
-
-[node name="Body" type="StaticBody3D" parent="Cube"]
-collision_layer = 1
-collision_mask = 0
-
-[node name="Shape" type="CollisionShape3D" parent="Cube/Body"]
-shape = SubResource("Shape_cube")
-
-[node name="Exit" type="Label3D" parent="."]
-position = Vector3(0, 0.8, -2)
-text = "[ Exit ]"
-font_size = 48
-pixel_size = 0.004
-
-[node name="Body" type="StaticBody3D" parent="Exit"]
-collision_layer = 1
-collision_mask = 0
-
-[node name="Shape" type="CollisionShape3D" parent="Exit/Body"]
-shape = SubResource("Shape_exit")
+[node name="Landscape" type="MeshInstance3D" parent="Clearing"]
+script = ExtResource("4_landscape")
 
 [node name="Origin" type="XROrigin3D" parent="."]
 
 [node name="Camera" type="XRCamera3D" parent="Origin"]
 position = Vector3(0, 1.6, 0)
 current = true
-
-[node name="Title" type="Label3D" parent="."]
-position = Vector3(0, 2.55, -2.5)
-text = "QuestOS  ·  Ceramic Gallery"
-font_size = 56
-pixel_size = 0.004
-modulate = Color(0.92, 0.96, 1, 1)
-
-[node name="Subtitle" type="Label3D" parent="."]
-position = Vector3(0, 2.31, -2.5)
-text = "Aim + trigger or pinch to select · B / Y to exit"
-font_size = 25
-pixel_size = 0.004
-modulate = Color(0.55, 0.65, 0.76, 1)
 
 [node name="Left" type="XRController3D" parent="Origin"]
 tracker = &"left_hand"
@@ -127,72 +109,175 @@ visible = false
 script = ExtResource("2_hand")
 hand_tracker = &"/user/hand_tracker/right"
 
-[node name="Gallery" type="Node3D" parent="."]
-script = ExtResource("3_gallery")
+[node name="Panel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.01, -2.22)
+mesh = SubResource("Board")
 
-[node name="Plinths" type="MultiMeshInstance3D" parent="Gallery"]
-cast_shadow = 0
+[node name="Post1" type="MeshInstance3D" parent="Panel"]
+position = Vector3(-0.75, -0.72, -0.04)
+mesh = SubResource("Post")
 
-[node name="Vessels" type="MultiMeshInstance3D" parent="Gallery"]
-cast_shadow = 0
+[node name="Post2" type="MeshInstance3D" parent="Panel"]
+position = Vector3(0.75, -0.72, -0.04)
+mesh = SubResource("Post")
 
-[node name="Readout" type="Label3D" parent="."]
-position = Vector3(0, 1.91, -2.2)
-font_size = 29
-pixel_size = 0.0025
-text = "Gallery · coarse mesh"
+[node name="Title" type="Label3D" parent="Panel"]
+position = Vector3(-0.89, 0.332, 0.037)
+text = "Alpine clearing"
+font_size = 55
+pixel_size = 0.0014
+outline_size = 0
+horizontal_alignment = 0
 
-[node name="SampleA" type="Label3D" parent="."]
-position = Vector3(-0.72, 0.8, -2)
-text = "[ Sample A ]"
-font_size = 39
-pixel_size = 0.0028
+[node name="Status" type="Label3D" parent="Panel"]
+position = Vector3(0.56, 0.33, 0.037)
+text = "Low preview"
+font_size = 40
+pixel_size = 0.0014
+outline_size = 0
 
-[node name="Body" type="StaticBody3D" parent="SampleA"]
+[node name="Prompt" type="Label3D" parent="Panel"]
+position = Vector3(0, 0.105, 0.037)
+text = "Preview the pines and boulders, or run both levels."
+font_size = 38
+pixel_size = 0.0014
+outline_size = 0
+
+[node name="Metric" type="Label3D" parent="Panel"]
+position = Vector3(-0.89, 0.082, 0.037)
+text = ""
+font_size = 38
+pixel_size = 0.0014
+outline_size = 0
+horizontal_alignment = 0
+
+[node name="Low" type="Label3D" parent="Panel"]
+position = Vector3(0.05, 0.082, 0.037)
+text = ""
+font_size = 38
+pixel_size = 0.0014
+outline_size = 0
+
+[node name="High" type="Label3D" parent="Panel"]
+position = Vector3(0.39, 0.082, 0.037)
+text = ""
+font_size = 38
+pixel_size = 0.0014
+outline_size = 0
+
+[node name="Delta" type="Label3D" parent="Panel"]
+position = Vector3(0.72, 0.082, 0.037)
+text = ""
+font_size = 38
+pixel_size = 0.0014
+outline_size = 0
+
+[node name="PreviewLow" type="MeshInstance3D" parent="Panel"]
+position = Vector3(-0.625, -0.18, 0.042)
+mesh = SubResource("Chip")
+
+[node name="Label" type="Label3D" parent="Panel/PreviewLow"]
+position = Vector3(0, 0, 0.011)
+text = "Preview Low"
+font_size = 48
+pixel_size = 0.0014
+outline_size = 0
+
+[node name="Body" type="StaticBody3D" parent="Panel/PreviewLow"]
 collision_layer = 1
 collision_mask = 0
 
-[node name="Shape" type="CollisionShape3D" parent="SampleA/Body"]
-scale = Vector3(0.74, 0.8, 1)
-shape = SubResource("Shape_exit")
+[node name="Shape" type="CollisionShape3D" parent="Panel/PreviewLow/Body"]
+shape = SubResource("Hit")
 
-[node name="SampleB" type="Label3D" parent="."]
-position = Vector3(0.72, 0.8, -2)
-text = "[ Sample B ]"
-font_size = 39
-pixel_size = 0.0028
+[node name="PreviewHigh" type="MeshInstance3D" parent="Panel"]
+position = Vector3(0, -0.18, 0.042)
+mesh = SubResource("Chip")
 
-[node name="Body" type="StaticBody3D" parent="SampleB"]
+[node name="Label" type="Label3D" parent="Panel/PreviewHigh"]
+position = Vector3(0, 0, 0.011)
+text = "Preview High"
+font_size = 48
+pixel_size = 0.0014
+outline_size = 0
+
+[node name="Body" type="StaticBody3D" parent="Panel/PreviewHigh"]
 collision_layer = 1
 collision_mask = 0
 
-[node name="Shape" type="CollisionShape3D" parent="SampleB/Body"]
-scale = Vector3(0.74, 0.8, 1)
-shape = SubResource("Shape_exit")
-[node name="Meters" type="Label3D" parent="."]
-position = Vector3(-0.48, 0.51, -2)
-text = "[ Meters on ]"
-font_size = 39
-pixel_size = 0.0028
+[node name="Shape" type="CollisionShape3D" parent="Panel/PreviewHigh/Body"]
+shape = SubResource("Hit")
 
-[node name="Body" type="StaticBody3D" parent="Meters"]
+[node name="Run" type="MeshInstance3D" parent="Panel"]
+position = Vector3(0.625, -0.18, 0.042)
+mesh = SubResource("Chip")
+material_override = SubResource("RunColor")
+
+[node name="Label" type="Label3D" parent="Panel/Run"]
+position = Vector3(0, 0, 0.011)
+text = "Run comparison"
+font_size = 48
+pixel_size = 0.0014
+outline_size = 0
+
+[node name="Body" type="StaticBody3D" parent="Panel/Run"]
 collision_layer = 1
 collision_mask = 0
 
-[node name="Shape" type="CollisionShape3D" parent="Meters/Body"]
-scale = Vector3(0.74, 0.8, 1)
-shape = SubResource("Shape_exit")
-[node name="Save" type="Label3D" parent="."]
+[node name="Shape" type="CollisionShape3D" parent="Panel/Run/Body"]
+shape = SubResource("Hit")
+
+[node name="Meters" type="MeshInstance3D" parent="Panel"]
+position = Vector3(-0.625, -0.323, 0.042)
+mesh = SubResource("Chip")
+
+[node name="Label" type="Label3D" parent="Panel/Meters"]
+position = Vector3(0, 0, 0.011)
+text = "Meters on"
+font_size = 48
+pixel_size = 0.0014
+outline_size = 0
+
+[node name="Body" type="StaticBody3D" parent="Panel/Meters"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Panel/Meters/Body"]
+shape = SubResource("Hit")
+
+[node name="Save" type="MeshInstance3D" parent="Panel"]
+position = Vector3(0, -0.323, 0.042)
+mesh = SubResource("Chip")
 visible = false
-position = Vector3(0.48, 0.51, -2)
-text = "[ Save sample ]"
-font_size = 39
-pixel_size = 0.0028
 
-[node name="Body" type="StaticBody3D" parent="Save"]
+[node name="Label" type="Label3D" parent="Panel/Save"]
+position = Vector3(0, 0, 0.011)
+text = "Save comparison"
+font_size = 48
+pixel_size = 0.0014
+outline_size = 0
+
+[node name="Body" type="StaticBody3D" parent="Panel/Save"]
 collision_layer = 0
 collision_mask = 0
 
-[node name="Shape" type="CollisionShape3D" parent="Save/Body"]
-scale = Vector3(0.74, 0.8, 1)
-shape = SubResource("Shape_exit")
+[node name="Shape" type="CollisionShape3D" parent="Panel/Save/Body"]
+shape = SubResource("Hit")
+
+[node name="Exit" type="MeshInstance3D" parent="Panel"]
+position = Vector3(0.625, -0.323, 0.042)
+mesh = SubResource("Chip")
+
+[node name="Label" type="Label3D" parent="Panel/Exit"]
+position = Vector3(0, 0, 0.011)
+text = "Exit"
+font_size = 48
+pixel_size = 0.0014
+outline_size = 0
+
+[node name="Body" type="StaticBody3D" parent="Panel/Exit"]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape3D" parent="Panel/Exit/Body"]
+shape = SubResource("Hit")

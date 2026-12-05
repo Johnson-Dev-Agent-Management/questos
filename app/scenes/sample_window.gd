@@ -50,16 +50,20 @@ func observe_buffers(now_us: int, bytes: int) -> void:
 	buffer_max = maxi(buffer_max, bytes)
 
 
-func summary() -> String:
-	if overflow or gaps.is_empty():
-		return "Incomplete window"
+func metrics() -> Dictionary:
 	var sorted := gaps.duplicate()
 	sorted.sort()
-	var p95 := sorted[ceili(0.95 * gaps.size()) - 1] / 1000.0
-	var p99 := sorted[ceili(0.99 * gaps.size()) - 1] / 1000.0
-	var maximum := sorted[-1] / 1000.0
-	var buffers := "Buffer usage unavailable"
-	if not buffer_unavailable and not buffer_samples.is_empty():
-		buffers = "Buffers %d–%d B  (n=%d)" % [buffer_min, buffer_max, buffer_samples.size()]
-	return "p95 %.2f · p99 %.2f · max %.2f ms\n%d gaps · %d over 20 ms · %.2f s\n%s" % [
-		p95, p99, maximum, gaps.size(), over_20ms, (previous_us - first_us) / 1e6, buffers]
+	var peak = null if buffer_unavailable or buffer_samples.is_empty() else buffer_max
+	return {
+		"buffer_peak_bytes": peak,
+		"p95_us": sorted[ceili(0.95 * sorted.size()) - 1],
+		"p99_us": sorted[ceili(0.99 * sorted.size()) - 1],
+		"max_us": sorted[-1],
+		"over_20ms": over_20ms
+	}
+
+
+func record(level: String) -> Dictionary:
+	return {"level": level, "metrics": metrics(), "duration_us": previous_us - first_us,
+		"first_callback_offset_us": first_us - start_us, "callback_gaps_us": Array(gaps),
+		"buffer_samples_offset_us_bytes": buffer_samples}
